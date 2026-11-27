@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GeologyMappingLite.ViewModels"
+             x:Class="GeologyMappingLite.Views.PolygonEditPage"
+             Title="编辑多边形属性">
+
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="16">
+
+            <!-- 标题 -->
+            <Label Text="🎨 多边形属性"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="#1565C0"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="{Binding VertexCount, StringFormat='已收集 {0} 个顶点'}"
+                   FontSize="14"
+                   TextColor="#888888"
+                   HorizontalTextAlignment="Center" />
+
+            <!-- 名称输入 -->
+            <Border StrokeShape="RoundRectangle 12" Stroke="#E0E0E0" BackgroundColor="White" Padding="16">
+                <StackLayout Spacing="8">
+                    <Label Text="📝 多边形名称" FontSize="16" FontAttributes="Bold" TextColor="#333333" />
+                    <Entry Text="{Binding PolygonName}"
+                           Placeholder="输入多边形名称（如：花岗岩侵入体A区）"
+                           FontSize="15"
+                           ClearButtonVisibility="WhileEditing" />
+                </StackLayout>
+            </Border>
+
+            <!-- 岩性和地层 -->
+            <Border StrokeShape="RoundRectangle 12" Stroke="#E0E0E0" BackgroundColor="White" Padding="16">
+                <StackLayout Spacing="12">
+                    <Label Text="🪨 地质属性" FontSize="16" FontAttributes="Bold" TextColor="#333333" />
+                    <Entry Text="{Binding Lithology}"
+                           Placeholder="岩性（如：花岗岩、砂岩）"
+                           FontSize="15"
+                           ClearButtonVisibility="WhileEditing" />
+                    <Entry Text="{Binding Formation}"
+                           Placeholder="地层/组名（可选，如：侏罗系、茅口组）"
+                           FontSize="15"
+                           ClearButtonVisibility="WhileEditing" />
+                </StackLayout>
+            </Border>
+
+            <!-- 颜色选择 -->
+            <Border StrokeShape="RoundRectangle 12" Stroke="#E0E0E0" BackgroundColor="White" Padding="16">
+                <StackLayout Spacing="12">
+                    <Label Text="🎨 填充颜色" FontSize="16" FontAttributes="Bold" TextColor="#333333" />
+
+                    <!-- 预览色块 -->
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                        <Border StrokeShape="RoundRectangle 8"
+                                Stroke="#333333"
+                                StrokeThickness="2"
+                                BackgroundColor="{Binding PreviewColor}"
+                                HeightRequest="60"
+                                WidthRequest="120" />
+                        <Border StrokeShape="RoundRectangle 8"
+                                Stroke="#999999"
+                                StrokeThickness="1"
+                                BackgroundColor="{Binding PreviewColor}"
+                                HeightRequest="60"
+                                WidthRequest="60"
+                                Opacity="0.5">
+                            <Label Text="半透明"
+                                   FontSize="10"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+
+                    <!-- 调色板网格（4列） -->
+                    <Label Text="预设颜色：" FontSize="14" TextColor="#666666" Margin="0,4,0,0" />
+                    <CollectionView ItemsSource="{Binding PaletteColors}"
+                                    ItemsLayout="VerticalGrid, 4"
+                                    HeightRequest="200">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ColorPaletteItem">
+                                <Border StrokeShape="RoundRectangle 6"
+                                        Stroke="{Binding OutlineColor}"
+                                        StrokeThickness="2"
+                                        BackgroundColor="{Binding DisplayColor}"
+                                        HeightRequest="44"
+                                        WidthRequest="44"
+                                        Margin="3">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectPaletteColorCommand}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding Label}"
+                                           FontSize="8"
+                                           TextColor="White"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="End"
+                                           Margin="0,0,0,2" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- 自定义十六进制颜色 -->
+                    <Label Text="自定义颜色（十六进制）：" FontSize="14" TextColor="#666666" Margin="0,8,0,0" />
+                    <Entry Text="{Binding HexColorInput}"
+                           Placeholder="#AARRGGBB（如 #80FF6B6B）"
+                           FontSize="14"
+                           FontFamily="Consolas"
+                           ClearButtonVisibility="WhileEditing" />
+                </StackLayout>
+            </Border>
+
+            <!-- 状态消息 -->
+            <Label Text="{Binding StatusMessage}"
+                   TextColor="#F44336"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <!-- 操作按钮 -->
+            <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                <Button Text="✅ 保存"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="#4CAF50"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        HeightRequest="48"
+                        WidthRequest="140" />
+                <Button Text="❌ 取消"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="#F44336"
+                        TextColor="White"
+                        FontSize="16"
+                        HeightRequest="48"
+                        WidthRequest="100" />
+            </HorizontalStackLayout>
+
+            <Label Text="提示：取消绘制将丢弃已添加的顶点"
+                   TextColor="#AAAAAA"
+                   FontSize="12"
+                   HorizontalTextAlignment="Center" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

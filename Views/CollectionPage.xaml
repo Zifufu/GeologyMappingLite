@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GeologyMappingLite.Views"
+             x:Class="GeologyMappingLite.Views.CollectionPage"
+             Title="数据采集">
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        
+        <StackLayout Grid.Row="0" 
+                     BackgroundColor="#2196F3"
+                     Padding="15">
+            <Label Text="地质点采集" 
+                   TextColor="White" 
+                   FontSize="20" 
+                   FontAttributes="Bold" />
+            <Label Text="{Binding StatusMessage}" 
+                   TextColor="White" 
+                   FontSize="12"
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource NullToBoolConverter}}" />
+        </StackLayout>
+
+        <ScrollView Grid.Row="1" Padding="10">
+            <VerticalStackLayout Spacing="10">
+                
+                <Border BackgroundColor="White" 
+                        StrokeShape="RoundRectangle 8"
+                        Padding="15"
+                        Stroke="LightGray"
+                        StrokeThickness="1">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="添加/编辑地质点" 
+                               FontSize="16" 
+                               FontAttributes="Bold"
+                               TextColor="#333333" />
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Entry Grid.Column="0" Placeholder="点名称" 
+                                   Text="{Binding PointName}"
+                                   BackgroundColor="#F5F5F5" />
+                            <Picker Grid.Column="1" Title="点类型"
+                                    ItemsSource="{Binding PointTypeOptions}"
+                                    SelectedIndex="{Binding SelectedPointTypeIndex}"
+                                    BackgroundColor="#F5F5F5" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Entry Grid.Column="0" Placeholder="地层" 
+                                   Text="{Binding PointStratum}"
+                                   BackgroundColor="#F5F5F5" />
+                            <Entry Grid.Column="1" Placeholder="岩性" 
+                                   Text="{Binding PointLithology}"
+                                   BackgroundColor="#F5F5F5" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Entry Grid.Column="0" Placeholder="构造" 
+                                   Text="{Binding PointStructure}"
+                                   BackgroundColor="#F5F5F5" />
+                            <Entry Grid.Column="1" Placeholder="备注" 
+                                   Text="{Binding PointNotes}"
+                                   BackgroundColor="#F5F5F5" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto, *, *" ColumnSpacing="10">
+                            <CheckBox Grid.Column="0" 
+                                      IsChecked="{Binding UseManualCoordinates}" 
+                                      Color="#2196F3"
+                                      VerticalOptions="Center" />
+                            <Entry Grid.Column="1" Placeholder="纬度" 
+                                   Text="{Binding ManualLatitude, StringFormat='{0:F6}'}"
+                                   Keyboard="Numeric"
+                                   BackgroundColor="#E3F2FD"
+                                   TextColor="#1565C0"
+                                   IsEnabled="{Binding UseManualCoordinates}" />
+                            <Entry Grid.Column="2" Placeholder="经度" 
+                                   Text="{Binding ManualLongitude, StringFormat='{0:F6}'}"
+                                   Keyboard="Numeric"
+                                   BackgroundColor="#E3F2FD"
+                                   TextColor="#1565C0"
+                                   IsEnabled="{Binding UseManualCoordinates}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, *, *, *" ColumnSpacing="8">
+                            <Button Text="添加点"
+                                    Grid.Column="0"
+                                    Command="{Binding AddPointCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegationConverter}}"
+                                    BackgroundColor="#4CAF50"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    HeightRequest="45"
+                                    CornerRadius="8" />
+                            
+                            <Button Text="更新点"
+                                    Grid.Column="1"
+                                    Command="{Binding UpdatePointCommand}"
+                                    IsEnabled="{Binding SelectedPoint, Converter={StaticResource NullToBoolConverter}}"
+                                    BackgroundColor="#FF9800"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    HeightRequest="45"
+                                    CornerRadius="8" />
+                            
+                            <Button Text="拍照"
+                                    Grid.Column="2"
+                                    Command="{Binding TakePhotoCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegationConverter}}"
+                                    BackgroundColor="#2196F3"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    HeightRequest="45"
+                                    CornerRadius="8" />
+                            
+                            <Button Text="删除选中"
+                                    Grid.Column="3"
+                                    Command="{Binding DeleteSelectedPointCommand}"
+                                    IsEnabled="{Binding SelectedPoint, Converter={StaticResource NullToBoolConverter}}"
+                                    BackgroundColor="#F44336"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    HeightRequest="45"
+                                    CornerRadius="8" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" 
+                        StrokeShape="RoundRectangle 8"
+                        Padding="15"
+                        Stroke="LightGray"
+                        StrokeThickness="1">
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout>
+                            <Label Text="关联照片" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#333333"
+                                   VerticalOptions="Center" />
+                            <Label Text="{Binding SelectedPointPhotos.Count, StringFormat=' ({0}张)'}" 
+                                   FontSize="14"
+                                   TextColor="#888888"
+                                   VerticalOptions="Center" />
+                            <Label Text="点击查看，长按删除" 
+                                   FontSize="12"
+                                   TextColor="#2196F3"
+                                   VerticalOptions="Center"
+                                   Margin="10,0,0,0" />
+                        </HorizontalStackLayout>
+
+                        <CollectionView ItemsSource="{Binding SelectedPointPhotos}"
+                                        HeightRequest="120"
+                                        HorizontalScrollBarVisibility="Always">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="5" WidthRequest="100">
+                                        <Border StrokeShape="RoundRectangle 8" BackgroundColor="#EEEEEE">
+                                            <Grid>
+                                                <Image Source="{Binding .}" 
+                                                       Aspect="AspectFill"
+                                                       HeightRequest="80"
+                                                       WidthRequest="90"
+                                                       Margin="5">
+                                                    <Image.GestureRecognizers>
+                                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type local:CollectionPage}}, Path=BindingContext.SelectPhotoCommand}"
+                                                                              CommandParameter="{Binding .}" />
+                                                    </Image.GestureRecognizers>
+                                                </Image>
+                                                <Button Text="✕"
+                                                        WidthRequest="24"
+                                                        HeightRequest="24"
+                                                        CornerRadius="12"
+                                                        BackgroundColor="#F44336"
+                                                        TextColor="White"
+                                                        FontSize="12"
+                                                        HorizontalOptions="End"
+                                                        VerticalOptions="Start"
+                                                        Margin="0,0,5,0"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type local:CollectionPage}}, Path=BindingContext.DeletePhotoCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" 
+                        StrokeShape="RoundRectangle 8"
+                        Padding="15"
+                        Stroke="LightGray"
+                        StrokeThickness="1">
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout>
+                            <Label Text="已采集地质点" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#333333"
+                                   VerticalOptions="Center" />
+                            <Label Text="{Binding Points.Count, StringFormat=' ({0}个)'}" 
+                                   FontSize="14"
+                                   TextColor="#888888"
+                                   VerticalOptions="Center" />
+                            <Label Text="点击选中" 
+                                   FontSize="12"
+                                   TextColor="#2196F3"
+                                   VerticalOptions="Center"
+                                   Margin="10,0,0,0" />
+                        </HorizontalStackLayout>
+
+                        <CollectionView ItemsSource="{Binding Points}"
+                                        SelectedItem="{Binding SelectedPoint}"
+                                        HeightRequest="250">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="10"
+                                          ColumnDefinitions="Auto, *, Auto, Auto"
+                                          ColumnSpacing="4"
+                                          BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolToBackgroundColorConverter}}">
+                                        <Border Grid.Column="0" 
+                                                BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}}"
+                                                Padding="8,4"
+                                                StrokeShape="RoundRectangle 4"
+                                                Margin="0,0,10,0">
+                                            <Label Text="{Binding PointNumber}" 
+                                                   TextColor="White" 
+                                                   FontAttributes="Bold"
+                                                   FontSize="12" />
+                                        </Border>
+                                        
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <HorizontalStackLayout>
+                                                <Label Text="{Binding Name}"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#333333"
+                                                       LineBreakMode="TailTruncation" />
+                                                <Label Text="✓"
+                                                       FontSize="14"
+                                                       TextColor="#4CAF50"
+                                                       IsVisible="{Binding IsSelected}"
+                                                       Margin="5,0,0,0" />
+                                            </HorizontalStackLayout>
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{Binding PointType}"
+                                                       FontSize="12"
+                                                       TextColor="#888888" />
+                                                <Label Text="·"
+                                                       FontSize="12"
+                                                       TextColor="#CCCCCC" />
+                                                <Label Text="{Binding Latitude, StringFormat='lat:{0:F4}'}"
+                                                       FontSize="12"
+                                                       TextColor="#2196F3" />
+                                                <Label Text="{Binding Longitude, StringFormat='lon:{0:F4}'}"
+                                                       FontSize="12"
+                                                       TextColor="#2196F3" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                        
+                                        <Button Grid.Column="2"
+                                                Text="📍"
+                                                TextColor="White"
+                                                BackgroundColor="#FF9800"
+                                                FontSize="14"
+                                                WidthRequest="40"
+                                                HeightRequest="35"
+                                                CornerRadius="4"
+                                                VerticalOptions="Center"
+                                                ToolTipProperties.Text="在地图上定位"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:CollectionPage}}, Path=BindingContext.NavigateToPointCommand}"
+                                                CommandParameter="{Binding .}" />
+
+                                        <Button Grid.Column="3"
+                                                Text="选中"
+                                                TextColor="White"
+                                                BackgroundColor="#2196F3"
+                                                FontSize="12"
+                                                WidthRequest="60"
+                                                HeightRequest="35"
+                                                CornerRadius="4"
+                                                VerticalOptions="Center"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:CollectionPage}}, Path=BindingContext.SelectPointCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" 
+                        StrokeShape="RoundRectangle 8"
+                        Padding="15"
+                        Stroke="LightGray"
+                        StrokeThickness="1">
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout>
+                            <Label Text="路线列表" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#333333"
+                                   VerticalOptions="Center" />
+                            <Label Text="{Binding Routes.Count, StringFormat=' ({0}条)'}" 
+                                   FontSize="14"
+                                   TextColor="#888888"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <CollectionView ItemsSource="{Binding Routes}"
+                                        SelectedItem="{Binding SelectedRoute}"
+                                        HeightRequest="150">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="10" ColumnDefinitions="*, Auto">
+                                        <VerticalStackLayout Grid.Column="0">
+                                            <Label Text="{Binding Name}" FontAttributes="Bold" TextColor="#333333" />
+                                            <Label Text="{Binding CreatedAt, StringFormat='创建时间: {0:yyyy-MM-dd HH:mm}'}" 
+                                                   FontSize="12"
+                                                   TextColor="#888888" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1"
+                                                Text="删除"
+                                                Clicked="OnDeleteRouteClicked"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#F44336"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                WidthRequest="60"
+                                                HeightRequest="35"
+                                                CornerRadius="4"
+                                                VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <StackLayout Grid.Row="2" 
+                     BackgroundColor="#F5F5F5"
+                     Padding="15"
+                     Spacing="10">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                <Button Text="导出数据"
+                        Grid.Column="0"
+                        Command="{Binding ExportDataCommand}"
+                        BackgroundColor="#9C27B0"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        HeightRequest="45"
+                        CornerRadius="8" />
+                
+                <Button Text="导入数据"
+                        Grid.Column="1"
+                        Command="{Binding ImportDataCommand}"
+                        BackgroundColor="#00BCD4"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        HeightRequest="45"
+                        CornerRadius="8" />
+            </Grid>
+        </StackLayout>
+    </Grid>
+</ContentPage>

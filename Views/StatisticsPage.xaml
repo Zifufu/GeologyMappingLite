@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GeologyMappingLite.ViewModels"
+             x:Class="GeologyMappingLite.Views.StatisticsPage"
+             Title="统计分析">
+
+    <Grid RowDefinitions="Auto, Auto, *" Padding="0">
+
+        <!-- 标题栏 -->
+        <StackLayout Grid.Row="0"
+                     BackgroundColor="#1565C0"
+                     Padding="15">
+            <Label Text="📊 数据统计"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+            <Label Text="{Binding StatusMessage}"
+                   TextColor="#E3F2FD"
+                   FontSize="12"
+                   Margin="0,4,0,0" />
+        </StackLayout>
+
+        <!-- 筛选工具栏 -->
+        <HorizontalStackLayout Grid.Row="1"
+                                Padding="12,8"
+                                Spacing="10"
+                                BackgroundColor="#F5F5F5">
+            <Picker ItemsSource="{Binding FilterOptions}"
+                    SelectedIndex="{Binding ListFilterIndex}"
+                    Title="筛选类型"
+                    WidthRequest="140"
+                    HeightRequest="36"
+                    TitleColor="#1565C0"
+                    TextColor="#333333" />
+            <Label Text="点击 🔍 缩放到地图"
+                   TextColor="#999999"
+                   FontSize="12"
+                   VerticalTextAlignment="Center" />
+        </HorizontalStackLayout>
+
+        <!-- 主内容滚动区 -->
+        <ScrollView Grid.Row="2">
+            <StackLayout Padding="12,8" Spacing="12">
+
+                <!-- 数据概览 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="12">
+                    <StackLayout Spacing="10">
+                        <Label Text="📋 数据总览"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#333333" />
+                        <Grid ColumnDefinitions="*, *, *"
+                              RowDefinitions="Auto"
+                              ColumnSpacing="8">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="#E3F2FD" Padding="10" Stroke="#90CAF9">
+                                <StackLayout HorizontalOptions="Center">
+                                    <Label Text="{Binding TotalPoints}" FontSize="28" FontAttributes="Bold"
+                                           TextColor="#1565C0" HorizontalTextAlignment="Center" />
+                                    <Label Text="地质点" FontSize="12" TextColor="#666666"
+                                           HorizontalTextAlignment="Center" />
+                                </StackLayout>
+                            </Border>
+                            <Border Grid.Column="1" StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="#E8F5E9" Padding="10" Stroke="#A5D6A7">
+                                <StackLayout HorizontalOptions="Center">
+                                    <Label Text="{Binding TotalRoutes}" FontSize="28" FontAttributes="Bold"
+                                           TextColor="#2E7D32" HorizontalTextAlignment="Center" />
+                                    <Label Text="路线" FontSize="12" TextColor="#666666"
+                                           HorizontalTextAlignment="Center" />
+                                </StackLayout>
+                            </Border>
+                            <Border Grid.Column="2" StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="#FFF3E0" Padding="10" Stroke="#FFCC80">
+                                <StackLayout HorizontalOptions="Center">
+                                    <Label Text="{Binding TotalPolygons}" FontSize="28" FontAttributes="Bold"
+                                           TextColor="#E65100" HorizontalTextAlignment="Center" />
+                                    <Label Text="多边形" FontSize="12" TextColor="#666666"
+                                           HorizontalTextAlignment="Center" />
+                                </StackLayout>
+                            </Border>
+                        </Grid>
+                    </StackLayout>
+                </Border>
+
+                <!-- 地质点类型分布 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="12">
+                    <StackLayout Spacing="8">
+                        <Label Text="🔍 地质点类型分布"
+                               FontSize="16" FontAttributes="Bold" TextColor="#333333" />
+                        <Grid ColumnDefinitions="Auto, *, Auto" Padding="0,2">
+                            <Label Grid.Column="0" Text="🔴 观察点" WidthRequest="90" FontSize="13" TextColor="#555" />
+                            <Label Grid.Column="2" Text="{Binding ObservationPointCount}" FontSize="13"
+                                   FontAttributes="Bold" TextColor="#F44336" WidthRequest="30"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto, *, Auto" Padding="0,2">
+                            <Label Grid.Column="0" Text="🔵 构造点" WidthRequest="90" FontSize="13" TextColor="#555" />
+                            <Label Grid.Column="2" Text="{Binding StructurePointCount}" FontSize="13"
+                                   FontAttributes="Bold" TextColor="#2196F3" WidthRequest="30"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto, *, Auto" Padding="0,2">
+                            <Label Grid.Column="0" Text="🟢 样品点" WidthRequest="90" FontSize="13" TextColor="#555" />
+                            <Label Grid.Column="2" Text="{Binding SamplePointCount}" FontSize="13"
+                                   FontAttributes="Bold" TextColor="#4CAF50" WidthRequest="30"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto, *, Auto" Padding="0,2">
+                            <Label Grid.Column="0" Text="🟣 照片点" WidthRequest="90" FontSize="13" TextColor="#555" />
+                            <Label Grid.Column="2" Text="{Binding PhotoPointCount}" FontSize="13"
+                                   FontAttributes="Bold" TextColor="#9C27B0" WidthRequest="30"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+                    </StackLayout>
+                </Border>
+
+                <!-- 路线统计 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="12">
+                    <StackLayout Spacing="8">
+                        <Label Text="📏 路线统计"
+                               FontSize="16" FontAttributes="Bold" TextColor="#333333" />
+                        <HorizontalStackLayout Spacing="20">
+                            <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding TotalRouteWaypoints}" FontSize="22"
+                                       FontAttributes="Bold" TextColor="#2E7D32"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="航点总数" FontSize="11" TextColor="#666"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding TotalRouteLength, StringFormat='{0:F2} km'}" FontSize="22"
+                                       FontAttributes="Bold" TextColor="#1565C0"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="路线总长" FontSize="11" TextColor="#666"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </StackLayout>
+                </Border>
+
+                <!-- 地质点列表 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#F44336"
+                        BackgroundColor="White"
+                        Padding="12"
+                        IsVisible="{Binding ShowPointsList}">
+                    <StackLayout Spacing="8">
+                        <Label Text="📍 地质点列表"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="#F44336" />
+                        <Label Text="{Binding PointDetails.Count, StringFormat='共 {0} 个地质点'}"
+                               FontSize="12" TextColor="#888" />
+
+                        <CollectionView ItemsSource="{Binding PointDetails}"
+                                        HeightRequest="400">
+                            <CollectionView.EmptyView>
+                                <Label Text="暂无地质点" FontSize="13"
+                                       TextColor="#AAA" HorizontalTextAlignment="Center"
+                                       Padding="20" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PointDetailItem">
+                                    <Border StrokeShape="RoundRectangle 6"
+                                            Stroke="#F5F5F5"
+                                            BackgroundColor="#FFF5F5"
+                                            Padding="10,8"
+                                            Margin="0,2">
+                                        <Grid ColumnDefinitions="Auto, *, Auto"
+                                              ColumnSpacing="10">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding TypeDisplay}"
+                                                   FontSize="12" VerticalTextAlignment="Center" />
+                                            <StackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Point.Name}"
+                                                       FontSize="14" FontAttributes="Bold"
+                                                       TextColor="#333333" LineBreakMode="TailTruncation" />
+                                                <HorizontalStackLayout Spacing="10">
+                                                    <Label Text="{Binding LatStr, StringFormat='lat: {0}'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                    <Label Text="{Binding LonStr, StringFormat='lon: {0}'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                    <Label Text="{Binding LithologyDisplay, StringFormat='岩性: {0}'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                </HorizontalStackLayout>
+                                            </StackLayout>
+                                            <Button Grid.Column="2"
+                                                    Text="🔍"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.NavigateToPointCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#1565C0"
+                                                    TextColor="White"
+                                                    FontSize="14"
+                                                    HeightRequest="36"
+                                                    WidthRequest="40"
+                                                    Padding="0"
+                                                    VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </StackLayout>
+                </Border>
+
+                <!-- 路线列表 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#4CAF50"
+                        BackgroundColor="White"
+                        Padding="12"
+                        IsVisible="{Binding ShowRoutesList}">
+                    <StackLayout Spacing="8">
+                        <Label Text="🛤️ 路线列表"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="#4CAF50" />
+                        <Label Text="{Binding RouteDetails.Count, StringFormat='共 {0} 条路线'}"
+                               FontSize="12" TextColor="#888" />
+
+                        <CollectionView ItemsSource="{Binding RouteDetails}"
+                                        HeightRequest="400">
+                            <CollectionView.EmptyView>
+                                <Label Text="暂无路线" FontSize="13"
+                                       TextColor="#AAA" HorizontalTextAlignment="Center"
+                                       Padding="20" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RouteDetailItem">
+                                    <Border StrokeShape="RoundRectangle 6"
+                                            Stroke="#F5F5F5"
+                                            BackgroundColor="#F5FFF5"
+                                            Padding="10,8"
+                                            Margin="0,2">
+                                        <Grid ColumnDefinitions="Auto, *, Auto"
+                                              ColumnSpacing="10">
+                                            <Border Grid.Column="0"
+                                                    StrokeShape="RoundRectangle 4"
+                                                    BackgroundColor="#4CAF50"
+                                                    WidthRequest="6"
+                                                    VerticalOptions="Fill" />
+                                            <StackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding DisplayName}"
+                                                       FontSize="14" FontAttributes="Bold"
+                                                       TextColor="#333333" LineBreakMode="TailTruncation" />
+                                                <HorizontalStackLayout Spacing="10">
+                                                    <Label Text="{Binding WaypointCount, StringFormat='{0} 航点'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                    <Label Text="{Binding LengthKm, StringFormat='{0:F2} km'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                    <Label Text="{Binding StartTimeStr}"
+                                                           FontSize="11" TextColor="#888" />
+                                                </HorizontalStackLayout>
+                                            </StackLayout>
+                                            <Button Grid.Column="2"
+                                                    Text="🔍"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.NavigateToRouteCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#2E7D32"
+                                                    TextColor="White"
+                                                    FontSize="14"
+                                                    HeightRequest="36"
+                                                    WidthRequest="40"
+                                                    Padding="0"
+                                                    VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </StackLayout>
+                </Border>
+
+                <!-- 多边形列表 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#FF9800"
+                        BackgroundColor="White"
+                        Padding="12"
+                        IsVisible="{Binding ShowPolygonsList}">
+                    <StackLayout Spacing="8">
+                        <Label Text="📐 多边形列表"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="#FF9800" />
+                        <Label Text="{Binding PolygonDetails.Count, StringFormat='共 {0} 个多边形'}"
+                               FontSize="12" TextColor="#888" />
+
+                        <CollectionView ItemsSource="{Binding PolygonDetails}"
+                                        HeightRequest="400">
+                            <CollectionView.EmptyView>
+                                <Label Text="暂无多边形" FontSize="13"
+                                       TextColor="#AAA" HorizontalTextAlignment="Center"
+                                       Padding="20" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PolygonDetailItem">
+                                    <Border StrokeShape="RoundRectangle 6"
+                                            Stroke="#F5F5F5"
+                                            BackgroundColor="#FFF8F0"
+                                            Padding="10,8"
+                                            Margin="0,2">
+                                        <Grid ColumnDefinitions="36, *, Auto"
+                                              ColumnSpacing="10">
+                                            <Border Grid.Column="0"
+                                                    StrokeShape="RoundRectangle 4"
+                                                    Stroke="#333333"
+                                                    StrokeThickness="1"
+                                                    BackgroundColor="{Binding DisplayColor}"
+                                                    HeightRequest="36"
+                                                    WidthRequest="36"
+                                                    VerticalOptions="Center" />
+                                            <StackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Polygon.Name}"
+                                                       FontSize="14" FontAttributes="Bold"
+                                                       TextColor="#333333" LineBreakMode="TailTruncation" />
+                                                <HorizontalStackLayout Spacing="10">
+                                                    <Label Text="{Binding LithologyDisplay, StringFormat='🪨 {0}'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                    <Label Text="{Binding VertexCount, StringFormat='📌 {0} 顶点'}"
+                                                           FontSize="11" TextColor="#888" />
+                                                </HorizontalStackLayout>
+                                            </StackLayout>
+                                            <Button Grid.Column="2"
+                                                    Text="🔍"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.NavigateToPolygonCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#E65100"
+                                                    TextColor="White"
+                                                    FontSize="14"
+                                                    HeightRequest="36"
+                                                    WidthRequest="40"
+                                                    Padding="0"
+                                                    VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </StackLayout>
+                </Border>
+
+                <!-- 数据管理 -->
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="White"
+                        Padding="12">
+                    <StackLayout Spacing="10">
+                        <Label Text="💾 数据管理"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="#333333" />
+                        <Button Text="📤 导出数据"
+                                Command="{Binding ExportDataCommand}"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                HeightRequest="44" />
+                        <Button Text="📥 导入数据"
+                                Command="{Binding ImportDataCommand}"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                HeightRequest="44" />
+                        <Button Text="🗑️ 清除全部数据"
+                                Command="{Binding ClearAllDataCommand}"
+                                BackgroundColor="#F44336"
+                                TextColor="White"
+                                FontSize="13"
+                                HeightRequest="38" />
+                    </StackLayout>
+                </Border>
+
+                <!-- Loading -->
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="#1565C0"
+                                   HorizontalOptions="Center" />
+
+                <Label Text="点击任意元素的 🔍 按钮即可缩放到该元素在地图上的位置"
+                       TextColor="#AAAAAA"
+                       FontSize="11"
+                       HorizontalTextAlignment="Center"
+                       Margin="0,0,0,16" />
+            </StackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

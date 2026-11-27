@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GeologyMappingLite.ViewModels"
+             x:Class="GeologyMappingLite.Views.PolygonManagePage"
+             Title="多边形管理">
+
+    <Grid RowDefinitions="Auto, Auto, *" Padding="0">
+
+        <!-- 标题栏 -->
+        <StackLayout Grid.Row="0"
+                     BackgroundColor="#5C6BC0"
+                     Padding="15">
+            <Label Text="📐 多边形管理"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+            <HorizontalStackLayout Spacing="16" Margin="0,6,0,0">
+                <Label Text="{Binding TotalPolygons, StringFormat='总计: {0} 个'}"
+                       TextColor="#E8EAF6"
+                       FontSize="14" />
+                <Label Text="{Binding LithologyTypes, StringFormat='岩性: {0} 种'}"
+                       TextColor="#E8EAF6"
+                       FontSize="14" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding StatusMessage}"
+                   TextColor="#C5CAE9"
+                   FontSize="12"
+                   Margin="0,4,0,0"
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}" />
+        </StackLayout>
+
+        <!-- 导入导出工具栏 -->
+        <HorizontalStackLayout Grid.Row="1"
+                                Padding="12,8"
+                                Spacing="10"
+                                BackgroundColor="#F5F5F5">
+            <Button Text="📤 导出"
+                    Command="{Binding ExportDataCommand}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    FontSize="13"
+                    HeightRequest="36"
+                    WidthRequest="80" />
+            <Button Text="📥 导入"
+                    Command="{Binding ImportDataCommand}"
+                    BackgroundColor="#2196F3"
+                    TextColor="White"
+                    FontSize="13"
+                    HeightRequest="36"
+                    WidthRequest="80" />
+            <Label Text="提示：点击 🔍 按钮缩放到多边形位置"
+                   TextColor="#999999"
+                   FontSize="11"
+                   VerticalTextAlignment="Center" />
+        </HorizontalStackLayout>
+
+        <!-- 多边形列表 -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Polygons}"
+                        Margin="8,4">
+            <CollectionView.EmptyView>
+                <StackLayout Padding="40" VerticalOptions="Center" HorizontalOptions="Center">
+                    <Label Text="📐"
+                           FontSize="48"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="暂无多边形"
+                           FontSize="18"
+                           TextColor="#999999"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,8,0,0" />
+                    <Label Text="请先在地图页面使用「绘制多边形」功能"
+                           FontSize="13"
+                           TextColor="#BBBBBB"
+                           HorizontalTextAlignment="Center" />
+                </StackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PolygonItem">
+                    <Border StrokeShape="RoundRectangle 10"
+                            Stroke="#E0E0E0"
+                            BackgroundColor="White"
+                            Padding="12,10"
+                            Margin="0,3">
+                        <Grid ColumnDefinitions="50, *, Auto"
+                              RowDefinitions="Auto, Auto, Auto"
+                              ColumnSpacing="12"
+                              RowSpacing="4">
+
+                            <!-- 颜色色块（跨3行） -->
+                            <Border Grid.Column="0"
+                                    Grid.RowSpan="3"
+                                    StrokeShape="RoundRectangle 8"
+                                    Stroke="{Binding OutlineColor}"
+                                    StrokeThickness="2"
+                                    BackgroundColor="{Binding DisplayColor}"
+                                    HeightRequest="50"
+                                    WidthRequest="50"
+                                    VerticalOptions="Center" />
+
+                            <!-- 名称 + 岩性 -->
+                            <HorizontalStackLayout Grid.Column="1" Grid.Row="0" Spacing="8">
+                                <Label Text="{Binding Polygon.Name}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="#333333"
+                                       LineBreakMode="TailTruncation" />
+                            </HorizontalStackLayout>
+
+                            <!-- 详细信息 -->
+                            <HorizontalStackLayout Grid.Column="1" Grid.Row="1" Spacing="10">
+                                <Label Text="{Binding LithologyDisplay, StringFormat='🪨 {0}'}"
+                                       FontSize="12"
+                                       TextColor="#666666" />
+                                <Label Text="{Binding VertexCount, StringFormat='📌 {0} 顶点'}"
+                                       FontSize="12"
+                                       TextColor="#888888" />
+                                <Label Text="{Binding CreatedAtStr, StringFormat='🕐 {0}'}"
+                                       FontSize="11"
+                                       TextColor="#AAAAAA" />
+                            </HorizontalStackLayout>
+
+                            <!-- 地层 -->
+                            <Label Grid.Column="1" Grid.Row="2"
+                                   Text="{Binding Polygon.Formation, StringFormat='地层: {0}'}"
+                                   FontSize="11"
+                                   TextColor="#999999"
+                                   IsVisible="{Binding Polygon.Formation, Converter={StaticResource StringToBoolConverter}}" />
+
+                            <!-- 操作按钮 -->
+                            <HorizontalStackLayout Grid.Column="2"
+                                                    Grid.RowSpan="3"
+                                                    Spacing="6"
+                                                    VerticalOptions="Center">
+                                <Button Text="🔍"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.NavigateToPolygonCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#1565C0"
+                                        TextColor="White"
+                                        FontSize="14"
+                                        HeightRequest="36"
+                                        WidthRequest="40"
+                                        Padding="0" />
+                                <Button Text="✏️"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RenamePolygonCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#FF9800"
+                                        TextColor="White"
+                                        FontSize="14"
+                                        HeightRequest="36"
+                                        WidthRequest="40"
+                                        Padding="0" />
+                                <Button Text="🎨"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ChangeColorCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#9C27B0"
+                                        TextColor="White"
+                                        FontSize="14"
+                                        HeightRequest="36"
+                                        WidthRequest="40"
+                                        Padding="0" />
+                                <Button Text="🗑️"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeletePolygonCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#F44336"
+                                        TextColor="White"
+                                        FontSize="14"
+                                        HeightRequest="36"
+                                        WidthRequest="40"
+                                        Padding="0" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Loading -->
+        <ActivityIndicator Grid.Row="2"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="#5C6BC0"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+    </Grid>
+</ContentPage>
